@@ -10,6 +10,8 @@
 | 업로드 화면 | https://hyundaiwnp.com/file-policy/upload.html |
 | 고려사항 | [CONSIDERATIONS.md](./CONSIDERATIONS.md) |
 | AI 활용 기록 | [PROMPT_LOG.md](./PROMPT_LOG.md) |
+| 남은 한계점 | [LIMITATIONS.md](./LIMITATIONS.md) |
+| Release Notes | [RELEASE_NOTES.md](./RELEASE_NOTES.md) |
 
 ## 기술 스택
 
