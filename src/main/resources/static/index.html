@@ -1,0 +1,400 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>파일 확장자 차단 정책 관리</title>
+  <style>
+    :root {
+      --bg: #f3f4f6;
+      --panel: #ffffff;
+      --text: #111827;
+      --muted: #6b7280;
+      --border: #d1d5db;
+      --accent: #1d4ed8;
+      --accent-hover: #1e40af;
+      --danger: #b91c1c;
+      --danger-soft: #fef2f2;
+      --tag-bg: #f8fafc;
+      --tag-border: #cbd5e1;
+      --tag-text: #0f172a;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: "Segoe UI", "Apple SD Gothic Neo", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+
+    main {
+      max-width: 720px;
+      margin: 0 auto;
+      padding: 40px 20px 64px;
+    }
+
+    .top-nav {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 24px;
+    }
+
+    .top-nav a {
+      display: inline-flex;
+      align-items: center;
+      height: 36px;
+      padding: 0 14px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: var(--panel);
+      color: var(--muted);
+      text-decoration: none;
+      font-size: 0.9rem;
+      font-weight: 500;
+    }
+
+    .top-nav a.active {
+      border-color: #bfdbfe;
+      background: #eff6ff;
+      color: var(--accent);
+    }
+
+    h1 {
+      margin: 0 0 16px;
+      font-size: 1.6rem;
+    }
+
+    .policy-notice {
+      margin: 0 0 28px;
+      padding: 20px 22px;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      background: var(--panel);
+    }
+
+    .policy-notice h2 {
+      margin: 0 0 14px;
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: var(--text);
+      letter-spacing: -0.01em;
+    }
+
+    .policy-notice ul {
+      margin: 0;
+      padding: 0;
+      list-style: none;
+      display: grid;
+      gap: 10px;
+    }
+
+    .policy-notice li {
+      position: relative;
+      margin: 0;
+      padding-left: 16px;
+      color: var(--text);
+      font-size: 0.92rem;
+      font-weight: 400;
+      line-height: 1.5;
+    }
+
+    .policy-notice li::before {
+      content: "";
+      position: absolute;
+      left: 0;
+      top: 0.55em;
+      width: 5px;
+      height: 5px;
+      border-radius: 50%;
+      background: var(--muted);
+    }
+
+    section {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 20px;
+      margin-bottom: 16px;
+    }
+
+    .section-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    h2 {
+      margin: 0;
+      font-size: 1.05rem;
+    }
+
+    .count {
+      color: var(--muted);
+      font-size: 0.9rem;
+    }
+
+    .fixed-list {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+      gap: 10px 16px;
+    }
+
+    .fixed-item {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.95rem;
+      cursor: pointer;
+    }
+
+    .custom-form {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+
+    .custom-form input {
+      flex: 0 0 auto;
+      width: 28ch;
+      max-width: 100%;
+      height: 40px;
+      padding: 0 12px;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      font-size: 0.95rem;
+      font-family: Consolas, "Courier New", monospace;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .custom-form input:focus {
+      outline: none;
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(29, 78, 216, 0.12);
+    }
+
+    .custom-form input.is-duplicate {
+      border-color: #f59e0b;
+      box-shadow: 0 0 0 3px rgba(245, 158, 11, 0.18);
+      background: #fffbeb;
+    }
+
+    .custom-form input.is-invalid {
+      border-color: #dc2626;
+      box-shadow: 0 0 0 3px rgba(220, 38, 38, 0.16);
+      background: #fef2f2;
+    }
+
+    .custom-form input.is-invalid:focus {
+      border-color: #dc2626;
+      box-shadow: 0 0 0 3px rgba(220, 38, 38, 0.16);
+    }
+
+    .custom-form button {
+      height: 40px;
+      padding: 0 16px;
+      border: none;
+      border-radius: 6px;
+      background: var(--accent);
+      color: #fff;
+      font-size: 0.95rem;
+      cursor: pointer;
+    }
+
+    .custom-form button:hover:not(:disabled) {
+      background: var(--accent-hover);
+    }
+
+    .custom-form button:disabled {
+      background: #94a3b8;
+      cursor: not-allowed;
+    }
+
+    .input-guide {
+      margin: 0 0 6px;
+      font-size: 0.875rem;
+      color: #2563eb;
+      font-weight: 500;
+    }
+
+    .input-guide.is-alert {
+      color: #b91c1c;
+      font-weight: 600;
+    }
+
+    .input-hint {
+      min-height: 1.25rem;
+      margin: 0 0 12px;
+      font-size: 0.875rem;
+      color: transparent;
+    }
+
+    .input-hint.is-visible {
+      color: #b45309;
+    }
+
+    .fixed-item.is-matched,
+    .tag.is-matched {
+      outline: 2px solid #f59e0b;
+      outline-offset: 2px;
+      background: #fffbeb;
+    }
+
+    .tag-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      min-height: 40px;
+      padding: 12px;
+      border: 1px dashed var(--border);
+      border-radius: 8px;
+      background: #fafafa;
+    }
+
+    .tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      height: 36px;
+      padding: 0 6px 0 12px;
+      border: 1px solid var(--tag-border);
+      border-radius: 8px;
+      background: var(--tag-bg);
+      color: var(--tag-text);
+      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .tag:hover {
+      border-color: #94a3b8;
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.08);
+    }
+
+    .tag-name {
+      font-family: Consolas, "Courier New", monospace;
+      font-size: 0.9rem;
+      font-weight: 600;
+      letter-spacing: 0.01em;
+    }
+
+    .tag-remove {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 24px;
+      height: 24px;
+      margin: 0;
+      padding: 0;
+      border: none;
+      border-radius: 6px;
+      background: transparent;
+      color: var(--muted);
+      font-size: 1rem;
+      line-height: 1;
+      cursor: pointer;
+      transition: background-color 0.15s ease, color 0.15s ease;
+    }
+
+    .tag-remove:hover {
+      background: var(--danger-soft);
+      color: var(--danger);
+    }
+
+    .tag-remove:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 1px;
+    }
+
+    .empty {
+      margin: 0;
+      width: 100%;
+      color: var(--muted);
+      font-size: 0.9rem;
+      text-align: center;
+      padding: 4px 0;
+    }
+
+    .message {
+      margin-bottom: 16px;
+      border-radius: 8px;
+      padding: 12px 16px;
+      font-size: 0.9rem;
+    }
+
+    .message.error {
+      color: var(--danger);
+      background: #fef2f2;
+      border: 1px solid #fecaca;
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <nav class="top-nav" aria-label="페이지 이동">
+      <a class="active" href="/file-policy/">정책 관리</a>
+      <a href="/file-policy/upload.html">파일 업로드</a>
+    </nav>
+
+    <h1>파일 확장자 차단 정책 관리</h1>
+
+    <aside class="policy-notice" aria-label="정책 안내">
+      <h2>정책 안내</h2>
+      <ul>
+        <li>확장자는 대소문자를 구분하지 않으며, 저장 시 자동으로 소문자로 변환됩니다.</li>
+        <li>영문, 숫자, '.', '-', '_' 사용 가능합니다.</li>
+        <li>'.', '-', '_' 는 연속해서 사용할 수 없습니다.</li>
+        <li>마지막 글자를 '.', '-', '_' 로 끝낼 수 없습니다.</li>
+        <li>'.'으로 시작할 수 없습니다.</li>
+        <li>최대 20자까지 입력할 수 있습니다.</li>
+        <li>이중 확장자 등록 가능합니다. (예: exe.txt)</li>
+        <li>고정 확장자는 커스텀 등록할 수 없습니다.</li>
+      </ul>
+    </aside>
+
+    <div id="message" class="message" hidden></div>
+
+    <section>
+      <div class="section-header">
+        <h2>고정 확장자</h2>
+      </div>
+      <div id="fixed-list" class="fixed-list"></div>
+    </section>
+
+    <section>
+      <div class="section-header">
+        <h2>커스텀 확장자</h2>
+        <span id="custom-count" class="count">0 / 200</span>
+      </div>
+      <form id="custom-form" class="custom-form" novalidate>
+        <input
+          id="custom-input"
+          type="text"
+          maxlength="20"
+          lang="en"
+          inputmode="latin"
+          pattern="[A-Za-z0-9][A-Za-z0-9._\-]*"
+          title="영문, 숫자, .(점), -(하이픈), _(언더스코어)만 입력할 수 있습니다. 맨 앞에는 .(점)을 붙일 수 없습니다."
+          placeholder="예: sh, exe.txt"
+          autocomplete="off"
+          spellcheck="false"
+        >
+        <button id="custom-submit" type="submit">추가</button>
+      </form>
+      <p id="input-guide" class="input-guide">
+        영문, 숫자, '.', '-', '_' 만 입력 가능 · 구분자 연속/끝 불가 · 최대 20자
+      </p>
+      <p id="input-hint" class="input-hint" aria-live="polite"></p>
+      <div id="custom-list" class="tag-list"></div>
+    </section>
+  </main>
+
+  <script src="/file-policy/app.js"></script>
+</body>
+</html>
