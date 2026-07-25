@@ -71,7 +71,6 @@ function showDuplicateHint(existing) {
   highlightExistingExtension(existing.extension);
 }
 
-/** 입력값은 유지하고 검증만 수행. 성공 시 소문자 extension 반환 */
 function validateExtensionInput(raw, { requireValue = false } = {}) {
   const trimmed = (raw || "").trim();
 
@@ -99,7 +98,11 @@ function validateExtensionInput(raw, { requireValue = false } = {}) {
     return { ok: false, reason: "trailing-separator", message: TRAILING_SEPARATOR_MESSAGE };
   }
   if (extension.length > MAX_EXTENSION_LENGTH) {
-    return { ok: false, reason: "length", message: "확장자는 최대 20자까지 입력할 수 있습니다." };
+    return {
+      ok: false,
+      reason: "length",
+      message: `확장자는 최대 ${MAX_EXTENSION_LENGTH}자까지 입력할 수 있습니다.`,
+    };
   }
   if (!/^[a-z0-9]+([._-][a-z0-9]+)*$/.test(extension)) {
     return { ok: false, reason: "invalid-char", message: INVALID_CHAR_MESSAGE };
@@ -110,7 +113,7 @@ function validateExtensionInput(raw, { requireValue = false } = {}) {
     return {
       ok: false,
       reason: "max-custom",
-      message: "커스텀 확장자는 최대 200개까지 등록할 수 있습니다.",
+      message: `커스텀 확장자는 최대 ${MAX_CUSTOM_COUNT}개까지 등록할 수 있습니다.`,
     };
   }
 

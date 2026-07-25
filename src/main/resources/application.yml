@@ -13,7 +13,7 @@ spring:
     defer-datasource-initialization: true
     properties:
       hibernate:
-        format_sql: true
+        "[format_sql]": true
   sql:
     init:
       mode: always
@@ -21,13 +21,14 @@ spring:
     multipart:
       max-file-size: 20MB
       max-request-size: 20MB
+  web:
+    error:
+      include-message: always
 
 server:
   port: 9999
   servlet:
     context-path: /file-policy
-  error:
-    include-message: always
 
 app:
   upload-dir: uploads

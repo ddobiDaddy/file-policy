@@ -27,6 +27,14 @@ public class ExtensionPolicy {
 	@Column(nullable = false)
 	private boolean blocked;
 
+	public static ExtensionPolicy createCustom(String extension) {
+		ExtensionPolicy policy = new ExtensionPolicy();
+		policy.extension = extension;
+		policy.type = ExtensionType.CUSTOM;
+		policy.blocked = true;
+		return policy;
+	}
+
 	public Long getId() {
 		return id;
 	}
