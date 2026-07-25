@@ -70,4 +70,12 @@ class MagicNumberServiceTest {
 		assertThat(magicNumberService.typeFromExtension("txt")).isEqualTo(MagicType.UNKNOWN);
 		assertThat(magicNumberService.typeFromExtension("csv")).isEqualTo(MagicType.UNKNOWN);
 	}
+
+	@Test
+	void mapsDocxAndOfficeOpenXmlToZip() {
+		assertThat(magicNumberService.typeFromExtension("docx")).isEqualTo(MagicType.ZIP);
+		assertThat(magicNumberService.typeFromExtension("xlsx")).isEqualTo(MagicType.ZIP);
+		assertThat(magicNumberService.typeFromExtension("pptx")).isEqualTo(MagicType.ZIP);
+		assertThat(magicNumberService.typeFromExtension("jar")).isEqualTo(MagicType.ZIP);
+	}
 }

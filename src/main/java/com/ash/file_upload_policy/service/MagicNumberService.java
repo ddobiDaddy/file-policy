@@ -65,7 +65,8 @@ public class MagicNumberService {
 			case "png" -> MagicType.PNG;
 			case "gif" -> MagicType.GIF;
 			case "pdf" -> MagicType.PDF;
-			case "zip" -> MagicType.ZIP;
+			// OOXML / OpenDocument / JAR 등은 ZIP(PK) 컨테이너다.
+			case "zip", "docx", "xlsx", "pptx", "odt", "ods", "odp", "jar", "war", "apk" -> MagicType.ZIP;
 			case "exe" -> MagicType.EXE;
 			case "elf" -> MagicType.ELF;
 			default -> MagicType.UNKNOWN;
